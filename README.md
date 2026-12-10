@@ -18,7 +18,7 @@ PROYECTO REGRESION/
 │   └── clima_puno_real.csv                  # Dataset real limpio (1,095 registros x 20 predictores)
 ├── src/
 │   ├── 01_descargar_datos.py                # Descarga ERA5-Land (2023-2025) y feature engineering t-1 sin leakage
-│   ├── 02_entrenar_evaluar.py               # Entrenamiento (5 modelos), 5-fold CV y análisis de estructuras
+│   ├── 02_entrenar_evaluar.py               # Entrenamiento (6 modelos), 5-fold CV y análisis de estructuras
 │   └── 03_generar_graficos.py               # Gráficos científicos a 300 DPI
 ├── results/
 │   ├── tabla_metricas.csv                   # MSE, RMSE, MAE, R2 (Test y CV-5) + tiempos de ejecución
@@ -68,7 +68,7 @@ pip install -r requirements.txt
 # Etapa 1: Descargar datos meteorológicos reales de Puno (2023-2025) y construir 20 predictores sin fuga
 python src/01_descargar_datos.py
 
-# Etapa 2: Entrenar y evaluar los 5 modelos + validación cruzada + tiempos por estructura de datos
+# Etapa 2: Entrenar y evaluar los 6 modelos + validación cruzada + tiempos por estructura de datos
 python src/02_entrenar_evaluar.py
 
 # Etapa 3: Generar las 6 figuras de alta resolución (300 DPI) en figures/

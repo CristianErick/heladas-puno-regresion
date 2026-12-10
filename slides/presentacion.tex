@@ -179,7 +179,7 @@
 \begin{frame}{Objetivos del Proyecto}
   \begin{block}{Objetivo General}
     \footnotesize
-    Desarrollar y evaluar comparativamente \textbf{cinco modelos de regresión supervisada} sobre datos meteorológicos reales de Puno ($1,095 \times 20$) para predecir la temperatura mínima diaria sin fuga de datos, analizando el comportamiento computacional de sus \textbf{estructuras de datos}.
+    Desarrollar y evaluar comparativamente \textbf{seis modelos de regresión supervisada} sobre datos meteorológicos reales de Puno ($1,095 \times 20$) para predecir la temperatura mínima diaria sin fuga de datos, analizando el comportamiento computacional de sus \textbf{estructuras de datos}.
   \end{block}
 
   \vspace{0.15cm}
@@ -189,7 +189,7 @@
         \footnotesize
         \begin{itemize}\setlength{\itemsep}{3pt}
           \item \textbf{OE1 (Ingeniería de datos):} Construir un dataset real de $1,095$ registros y $20$ predictores ($17$ rezagados a $t-1$ + $3$ estacionales) con $0$ nulos y cero \textit{data leakage}.
-          \item \textbf{OE2 (Evaluación predictiva):} Comparar Regresión Lineal, KNNR, ANNR, DTR y SVMR bajo partición $80/20$ y validación cruzada $5\text{-fold}$.
+          \item \textbf{OE2 (Evaluación predictiva):} Comparar Regresión Lineal, KNNR, ANNR, DTR, SVMR y RFR bajo partición $80/20$ y validación cruzada $5\text{-fold}$.
         \end{itemize}
       \end{alertblock}
     \end{column}
@@ -251,11 +251,11 @@
       \end{block}
     \end{column}
     \begin{column}{0.32\textwidth}
-      \begin{block}{DTR (Árbol de Decisión Binario)}
+      \begin{block}{DTR y RFR (Árboles Binarios)}
         \footnotesize
         \textbf{DTR:} Árbol binario de decisión con particiones ortogonales por reducción de varianza (MSE).\\
         \vspace{0.15cm}
-        \textbf{Estructura:} Nodos internos con reglas de corte y hojas con la media del objetivo; controlado por \texttt{max\_depth} y \texttt{min\_samples\_leaf}.
+        \textbf{RFR:} Ensamble \textit{bagging} de $150$ árboles binarios independientes; reduce varianza a costa de mayor latencia.
       \end{block}
     \end{column}
   \end{columns}
@@ -291,6 +291,7 @@
     ANNR (MLP) & Tensores / grafo sináptico & \texttt{layers=(128,64,32), relu, adam, alpha=0.01} \\
     DTR & Árbol binario ortogonal & \texttt{max\_depth=6, min\_samples\_leaf=8, rs=42} \\
     SVMR & Vectores de soporte + RBF & \texttt{kernel='rbf', C=10.0, epsilon=0.1, scale} \\
+    RFR (Contraste) & Bosque de 150 árboles & \texttt{n\_estimators=150, max\_depth=10, leaf=4} \\
     \bottomrule
   \end{tabular}
 \end{frame}
@@ -339,6 +340,7 @@
     \textbf{SVMR (RBF)} & \textbf{1.3674} & \textbf{1.1694} & 0.8743 & \textbf{0.7054} & 1.2191 & 0.7168 $\pm$ 0.021 & 13.463 \\
     \textbf{ANNR (MLP)} & 1.3754 & 1.1728 & \textbf{0.8742} & 0.7037 & 1.2135 & 0.7189 $\pm$ 0.030 & \textbf{0.632} \\
     \textbf{Regresión Lineal} & 1.4688 & 1.2119 & 0.9455 & 0.6836 & \textbf{1.1898} & \textbf{0.7302 $\pm$ 0.016} & 0.860 \\
+    RFR (Random Forest) & 1.4735 & 1.2139 & 0.9403 & 0.6826 & 1.2050 & 0.7225 $\pm$ 0.038 & 45.863 \\
     KNNR (KD-Tree) & 1.4869 & 1.2194 & 0.9296 & 0.6797 & 1.2360 & 0.7084 $\pm$ 0.039 & 6.058 \\
     DTR (Árbol Decisión) & 1.8015 & 1.3422 & 1.0426 & 0.6119 & 1.4098 & 0.6205 $\pm$ 0.039 & 0.742 \\
     \bottomrule

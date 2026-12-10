@@ -166,7 +166,7 @@ def fig2_correlacion_variables(df: pd.DataFrame, ruta_salida: Path) -> None:
 
 
 def fig3_comparacion_metricas(df_met: pd.DataFrame, ruta_salida: Path) -> None:
-    """Fig 3: Gráfico comparativo doble de R2 y RMSE (°C) entre los 5 modelos."""
+    """Fig 3: Gráfico comparativo doble de R2 y RMSE (°C) entre los 6 modelos."""
     df_ord = df_met.sort_values("RMSE_Test", ascending=True).reset_index(drop=True)
     x = np.arange(len(df_ord))
     ancho = 0.36
@@ -235,7 +235,7 @@ def fig3_comparacion_metricas(df_met: pd.DataFrame, ruta_salida: Path) -> None:
                 color=color,
             )
 
-    fig.suptitle("Comparación de Desempeño Predictivo entre los 5 Modelos de Regresión", y=1.01)
+    fig.suptitle("Comparación de Desempeño Predictivo entre los 6 Modelos de Regresión", y=1.01)
     sns.despine()
     fig.tight_layout()
     fig.savefig(ruta_salida, dpi=300, bbox_inches="tight")

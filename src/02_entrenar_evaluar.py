@@ -1,5 +1,5 @@
 """
-Etapa 2: Preprocesamiento sin fuga de datos, entrenamiento de 5 modelos de regresión,
+Etapa 2: Preprocesamiento sin fuga de datos, entrenamiento de 6 modelos de regresión,
 validación cruzada (5-fold CV) y análisis comparativo de tiempos por estructura
 de datos sobre el dataset limpio de 20 variables.
 
@@ -13,6 +13,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 from sklearn.base import clone
+from sklearn.ensemble import RandomForestRegressor
 from sklearn.linear_model import LinearRegression
 from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
 from sklearn.model_selection import KFold, cross_validate, train_test_split
@@ -26,8 +27,8 @@ from sklearn.tree import DecisionTreeRegressor
 
 def obtener_modelos() -> dict[str, tuple[object, str]]:
     """
-    Retorna los 5 modelos de regresión configurados y su estructura de datos asociada:
-    Lineal, KNNR, ANNR, DTR y SVMR (los obligatorios indicados en el proyecto).
+    Retorna los 6 modelos de regresión configurados y su estructura de datos asociada:
+    5 modelos obligatorios + 1 modelo adicional de contraste (Random Forest).
     """
     return {
         "Regresión Lineal": (
@@ -72,6 +73,16 @@ def obtener_modelos() -> dict[str, tuple[object, str]]:
             ),
             "Vectores de soporte + Matriz Kernel RBF",
         ),
+        "RFR (Random Forest)": (
+            RandomForestRegressor(
+                n_estimators=150,
+                max_depth=10,
+                min_samples_leaf=4,
+                random_state=42,
+                n_jobs=-1,
+            ),
+            "Ensamble de 150 árboles binarios",
+        ),
     }
 
 
@@ -84,7 +95,7 @@ def evaluar_modelos(
     kf: KFold,
 ) -> tuple[pd.DataFrame, pd.DataFrame]:
     """
-    Entrena los 5 modelos sobre X_train_scaled, evalúa sobre X_test_scaled,
+    Entrena los 6 modelos sobre X_train_scaled, evalúa sobre X_test_scaled,
     ejecuta validación cruzada 5-fold sin leakage y devuelve tablas de métricas
     y predicciones de prueba.
     """
@@ -336,7 +347,7 @@ def main() -> None:
     df_estructuras.to_csv(ruta_estructuras, index=False)
     df_predicciones.to_csv(ruta_preds, index=False)
 
-    print("\n--- TABLA COMPARATIVA DE MÉTRICAS (5 MODELOS) ---")
+    print("\n--- TABLA COMPARATIVA DE MÉTRICAS (6 MODELOS) ---")
     print(df_metricas.to_string(index=False))
 
     print("\n--- COMPARACIÓN DE ESTRUCTURAS DE DATOS (20 VARIABLES) ---")

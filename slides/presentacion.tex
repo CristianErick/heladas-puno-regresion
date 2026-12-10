@@ -1,0 +1,462 @@
+\documentclass[aspectratio=169,10pt]{beamer}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[spanish,es-nodecimaldot]{babel}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{array}
+\usepackage{colortbl}
+\usepackage{xcolor}
+\usepackage{hyperref}
+
+% Paleta institucional: Azul marino, Celeste y Naranja
+\definecolor{NavyUNA}{HTML}{0F2C59}
+\definecolor{SkyUNA}{HTML}{2E86AB}
+\definecolor{LightSky}{HTML}{EAF4FA}
+\definecolor{OrangeUNA}{HTML}{E67E22}
+\definecolor{SlateText}{HTML}{334155}
+\definecolor{SoftGray}{HTML}{F8FAFC}
+
+% Estilo Beamer limpio y moderno
+\usetheme{default}
+\usecolortheme{default}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{itemize items}[circle]
+\setbeamercolor{structure}{fg=NavyUNA}
+\setbeamercolor{normal text}{fg=SlateText}
+\setbeamercolor{title}{fg=white}
+\setbeamercolor{subtitle}{fg=LightSky}
+\setbeamercolor{frametitle}{fg=NavyUNA,bg=SoftGray}
+\setbeamercolor{block title}{fg=white,bg=NavyUNA}
+\setbeamercolor{block body}{fg=SlateText,bg=LightSky}
+\setbeamercolor{block title alerted}{fg=white,bg=OrangeUNA}
+\setbeamercolor{block body alerted}{fg=SlateText,bg=SoftGray}
+
+% Encabezado de diapositivas con barra superior limpia
+\setbeamertemplate{frametitle}{
+  \nointerlineskip
+  \begin{beamercolorbox}[wd=\paperwidth,ht=0.95cm,dp=0.22cm,leftskip=0.6cm,rightskip=0.6cm]{frametitle}
+    \usebeamerfont{frametitle}\insertframetitle
+    \hfill{\scriptsize\color{SkyUNA}\insertsectionhead}
+  \end{beamercolorbox}
+  {\color{OrangeUNA}\hrule height 1.5pt}
+}
+
+% Pie de página compacto con numeración
+\setbeamertemplate{footline}{
+  \leavevmode%
+  \hbox{%
+    \begin{beamercolorbox}[wd=.75\paperwidth,ht=2.4ex,dp=1ex,leftskip=0.6cm]{author in head/foot}%
+      \scriptsize\color{SlateText}UNA Puno -- Ingeniería de Sistemas | Estructura de Datos Avanzadas
+    \end{beamercolorbox}%
+    \begin{beamercolorbox}[wd=.25\paperwidth,ht=2.4ex,dp=1ex,rightskip=0.6cm]{date in head/foot}%
+      \hfill\scriptsize\color{NavyUNA}\textbf{\insertframenumber{} / \inserttotalframenumber}
+    \end{beamercolorbox}%
+  }
+}
+
+\title{Aplicación y Análisis Comparativo de Modelos de Regresión}
+\subtitle{Predicción de la Temperatura Mínima Diaria (Alerta Temprana de Heladas) en Puno}
+\author{Cristian Erick Cauna Anquise}
+\institute{Universidad Nacional del Altiplano -- Puno \\ Escuela Profesional de Ingeniería de Sistemas}
+\date{Diciembre 2026}
+
+\begin{document}
+
+% ==============================================================================
+% DIAPOSITIVA 1: PORTADA
+% ==============================================================================
+{
+\setbeamertemplate{footline}{}
+\begin{frame}[plain]
+  \begin{beamercolorbox}[wd=\paperwidth,ht=\paperheight]{}
+    \color{NavyUNA}\rule{\paperwidth}{\paperheight}
+  \end{beamercolorbox}
+  \vspace{-\paperheight}
+  \vspace{0.85cm}
+  \begin{columns}[c]
+    \begin{column}{0.92\textwidth}
+      {\color{OrangeUNA}\small\textbf{UNIVERSIDAD NACIONAL DEL ALTIPLANO -- PUNO}}\\
+      {\color{LightSky}\footnotesize ESCUELA PROFESIONAL DE INGENIERÍA DE SISTEMAS \textbullet{} CURSO: ESTRUCTURA DE DATOS AVANZADAS}\\[0.5cm]
+
+      {\color{white}\LARGE\textbf{Aplicación y Análisis Comparativo de Modelos de Regresión}}\\[0.22cm]
+      {\color{LightSky}\large Predicción de la Temperatura Mínima Diaria (Alerta Temprana de Heladas) en la Ciudad de Puno}\\[0.55cm]
+
+      {\color{OrangeUNA}\rule{4.5cm}{2pt}}\\[0.5cm]
+
+      \begin{columns}[T]
+        \begin{column}{0.46\textwidth}
+          {\color{white}\small\textbf{Estudiante:} Cristian Erick Cauna Anquise}\\
+          {\color{LightSky}\small\textbf{Fecha:} Diciembre 2026}\\
+          {\color{LightSky}\small\textbf{Datos:} Reanálisis ERA5-Land (2023--2025)}
+        \end{column}
+        \begin{column}{0.51\textwidth}
+          \fcolorbox{OrangeUNA}{NavyUNA}{%
+            \parbox{0.94\linewidth}{%
+              \color{OrangeUNA}\footnotesize\textbf{Repositorio (GitHub / Drive):}\\[0.05cm]
+              \color{white}\scriptsize\texttt{github.com/<usuario>/heladas-puno-regresion}
+            }%
+          }
+        \end{column}
+      \end{columns}
+    \end{column}
+  \end{columns}
+\end{frame}
+}
+
+% ==============================================================================
+% SECCIÓN 1: PROBLEMA (2 DIAPOSITIVAS)
+% ==============================================================================
+\section{1. Problema}
+
+% DIAPOSITIVA 2
+\begin{frame}{Contexto Local: Heladas en Puno y Formulación sin Data Leakage}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Problemática en Puno (3,827 m s. n. m.)}
+        \footnotesize
+        \begin{itemize}\setlength{\itemsep}{3pt}
+          \item Entre \textbf{mayo y agosto}, cielos despejados e intensa pérdida radiativa nocturna provocan descensos $\le 0\,^{\circ}\text{C}$.
+          \item \textbf{Impacto socioeconómico:} pérdida de cultivos altoandinos, mortandad pecuaria e infecciones respiratorias.
+          \item Se requiere estimar $T_{\min}(t)$ \textbf{antes de la madrugada del día $t$} para habilitar alertas tempranas.
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{alertblock}{Formulación Causal ($t-1 \rightarrow t$)}
+        \footnotesize
+        \begin{itemize}\setlength{\itemsep}{3pt}
+          \item \textbf{Objetivo ($y$):} \texttt{temp\_min\_objetivo} $= T_{\min}(t)$ en $^{\circ}\text{C}$.
+          \item \textbf{Cero fuga de datos:} ningún atributo meteorológico medido en el día $t$ ingresa como predictor.
+          \item Solo se usan $17$ observaciones consolidadas del día $t-1$ más $3$ variables estacionales del día $t$.
+        \end{itemize}
+      \end{alertblock}
+    \end{column}
+  \end{columns}
+
+  \vspace{0.2cm}
+  \centering
+  \fcolorbox{SkyUNA}{SoftGray}{%
+    \parbox{0.92\linewidth}{\centering\footnotesize
+      $\hat{y}_t = f\!\left(\mathbf{X}_{t-1}^{(17)},\; \text{estacionalidad}_t^{(3)}\right) \quad\text{con}\quad \mathbf{X} \in \mathbb{R}^{1095 \times 20}$
+    }%
+  }
+\end{frame}
+
+% DIAPOSITIVA 3
+\begin{frame}{Dataset Real ERA5-Land: 1,095 Registros $\times$ 20 Variables Predictoras}
+  \begin{columns}[c]
+    \begin{column}{0.40\textwidth}
+      \footnotesize
+      \textbf{Fuente 100\% real:} Open-Meteo Archive (ERA5-Land, Lat $-15.8402$, Lon $-70.0219$, 2023--2025).\\[0.12cm]
+      \textbf{20 variables predictoras:}
+      \begin{enumerate}\scriptsize\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
+        \item \textbf{Térmicas ($t-1$):} $T_{\max}$, $T_{\min}$, $T_{\text{media}}$, sensación térmica y amplitud térmica.
+        \item \textbf{Humedad y precipitación ($t-1$):} precipitación, lluvia, humedad relativa y punto de rocío.
+        \item \textbf{Viento y presión ($t-1$):} viento máximo, ráfagas y presión superficial.
+        \item \textbf{Radiación y suelo ($t-1$):} radiación solar, $\text{ET}_0$, brillo solar, nubosidad y $T_{\text{suelo}}$ (0--7 cm).
+        \item \textbf{Estacionalidad ($t$):} \texttt{mes}, \texttt{sin\_dia\_anio}, \texttt{cos\_dia\_anio}.
+      \end{enumerate}
+      \vspace{0.1cm}
+      \scriptsize\textcolor{NavyUNA}{\textbf{Resumen objetivo:}} mín $-2.70\,^{\circ}\text{C}$, media $4.04\,^{\circ}\text{C}$, máx $8.90\,^{\circ}\text{C}$, \textbf{50 heladas} ($4.57\%$), \textbf{0 nulos}.
+    \end{column}
+    \begin{column}{0.58\textwidth}
+      \centering
+      \includegraphics[width=0.98\linewidth]{../figures/fig1_serie_heladas_puno.png}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ==============================================================================
+% SECCIÓN 2: OBJETIVO (1 DIAPOSITIVA)
+% ==============================================================================
+\section{2. Objetivo}
+
+% DIAPOSITIVA 4
+\begin{frame}{Objetivos del Proyecto}
+  \begin{block}{Objetivo General}
+    \footnotesize
+    Desarrollar y evaluar comparativamente \textbf{cinco modelos de regresión supervisada} sobre datos meteorológicos reales de Puno ($1,095 \times 20$) para predecir la temperatura mínima diaria sin fuga de datos, analizando el comportamiento computacional de sus \textbf{estructuras de datos}.
+  \end{block}
+
+  \vspace{0.15cm}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{alertblock}{Objetivos Específicos 1 y 2}
+        \footnotesize
+        \begin{itemize}\setlength{\itemsep}{3pt}
+          \item \textbf{OE1 (Ingeniería de datos):} Construir un dataset real de $1,095$ registros y $20$ predictores ($17$ rezagados a $t-1$ + $3$ estacionales) con $0$ nulos y cero \textit{data leakage}.
+          \item \textbf{OE2 (Evaluación predictiva):} Comparar Regresión Lineal, KNNR, ANNR, DTR y SVMR bajo partición $80/20$ y validación cruzada $5\text{-fold}$.
+        \end{itemize}
+      \end{alertblock}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{alertblock}{Objetivos Específicos 3 y 4}
+        \footnotesize
+        \begin{itemize}\setlength{\itemsep}{3pt}
+          \item \textbf{OE3 (Estructuras de datos):} Medir tiempos de entrenamiento e inferencia de \texttt{KD-Tree}, \texttt{Ball-Tree}, búsqueda lineal, árbol binario, matriz de kernel y tensores.
+          \item \textbf{OE4 (Selección operativa):} Determinar el modelo óptimo para alerta temprana considerando precisión, estabilidad y latencia.
+        \end{itemize}
+      \end{alertblock}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ==============================================================================
+% SECCIÓN 3: MÉTODOS (4 DIAPOSITIVAS)
+% ==============================================================================
+\section{3. Métodos}
+
+% DIAPOSITIVA 5
+\begin{frame}{Pipeline de Preprocesamiento y Correlación de Predictores}
+  \begin{columns}[c]
+    \begin{column}{0.38\textwidth}
+      \small
+      \textbf{Flujo estricto sin \textit{data leakage}:}
+      \begin{itemize}\footnotesize\setlength{\itemsep}{3pt}
+        \item \textbf{División:} \texttt{train\_test\_split} $80\%$ entrenamiento ($876$) / $20\%$ prueba ($219$), \texttt{random\_state=42}.
+        \item \textbf{Escalamiento:} \texttt{StandardScaler()} ajustado \textbf{solo} en \texttt{X\_train} (esencial para distancias en KNNR, kernel RBF en SVMR y gradientes en ANNR).
+        \item \textbf{Validación cruzada:} \texttt{KFold(5)} con \texttt{Pipeline(scaler, modelo)} para aislar cada pliegue.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.60\textwidth}
+      \centering
+      \includegraphics[width=\linewidth]{../figures/fig2_top_variables_correlacion.png}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% DIAPOSITIVA 6
+\begin{frame}{Estructuras de Datos Subyacentes por Modelo (1/2)}
+  \begin{columns}[T]
+    \begin{column}{0.32\textwidth}
+      \begin{block}{Regresión Lineal Múltiple}
+        \footnotesize
+        \textbf{Estructura:} Matrices densas contiguas $X \in \mathbb{R}^{n \times 20}$.\\
+        \vspace{0.15cm}
+        Resolución por descomposición SVD / mínimos cuadrados ordinarios.\\
+        \vspace{0.15cm}
+        \textbf{Inferencia:} Producto punto $O(d)$ ultrarrápido y determinista.
+      \end{block}
+    \end{column}
+    \begin{column}{0.32\textwidth}
+      \begin{block}{KNNR: \texttt{KD-Tree} vs \texttt{Ball-Tree}}
+        \footnotesize
+        \textbf{\texttt{KD-Tree}:} Árbol binario con hiperplanos ortogonales a los ejes; poda ramas sin evaluar todas las instancias.\\
+        \vspace{0.15cm}
+        \textbf{\texttt{Ball-Tree}:} Árbol binario de hiperesferas métricas anidadas para búsquedas $k$-NN en $\mathbb{R}^{20}$.
+      \end{block}
+    \end{column}
+    \begin{column}{0.32\textwidth}
+      \begin{block}{DTR (Árbol de Decisión Binario)}
+        \footnotesize
+        \textbf{DTR:} Árbol binario de decisión con particiones ortogonales por reducción de varianza (MSE).\\
+        \vspace{0.15cm}
+        \textbf{Estructura:} Nodos internos con reglas de corte y hojas con la media del objetivo; controlado por \texttt{max\_depth} y \texttt{min\_samples\_leaf}.
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% DIAPOSITIVA 7
+\begin{frame}{Estructuras de Datos (2/2) e Hiperparámetros Configurados}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{block}{SVMR (Matriz de Kernel RBF)}
+        \footnotesize
+        Almacena los \textbf{vectores de soporte} $x_i \in \mathbb{R}^{20}$ en la frontera $\varepsilon$-insensible y evalúa la matriz de similitud $K(x, x_i) = \exp(-\gamma \|x - x_i\|^2)$.
+      \end{block}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{block}{ANNR (Perceptrón Multicapa)}
+        \footnotesize
+        Representado como \textbf{grafo acíclico dirigido} de capas densas y \textbf{tensores matriciales} $W^{(l)}$ de pesos sinápticos ($20 \rightarrow 128 \rightarrow 64 \rightarrow 32 \rightarrow 1$) optimizados con Adam.
+      \end{block}
+    \end{column}
+  \end{columns}
+
+  \vspace{0.25cm}
+  \centering
+  \scriptsize
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{@{}lll@{}}
+    \toprule
+    \textbf{Modelo} & \textbf{Estructura Principal} & \textbf{Hiperparámetros Clave} \\
+    \midrule
+    Regresión Lineal & Matriz densa $\mathbb{R}^{876 \times 20}$ & \texttt{fit\_intercept=True} (Mínimos cuadrados) \\
+    KNNR (KD-Tree) & Particionamiento espacial & \texttt{k=9, weights='distance', kd\_tree, leaf=30} \\
+    ANNR (MLP) & Tensores / grafo sináptico & \texttt{layers=(128,64,32), relu, adam, alpha=0.01} \\
+    DTR & Árbol binario ortogonal & \texttt{max\_depth=6, min\_samples\_leaf=8, rs=42} \\
+    SVMR & Vectores de soporte + RBF & \texttt{kernel='rbf', C=10.0, epsilon=0.1, scale} \\
+    \bottomrule
+  \end{tabular}
+\end{frame}
+
+% DIAPOSITIVA 8
+\begin{frame}{Métricas de Evaluación y Medición de Estructuras de Datos}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Formulación Matemática}
+        \scriptsize
+        \begin{align*}
+          \text{MSE} &= \frac{1}{n}\sum_{i=1}^{n}(y_i - \hat{y}_i)^2 &
+          \text{RMSE} &= \sqrt{\text{MSE}} \; (^{\circ}\text{C}) \\
+          \text{MAE} &= \frac{1}{n}\sum_{i=1}^{n}|y_i - \hat{y}_i| &
+          R^2 &= 1 - \frac{\sum_{i=1}^{n}(y_i - \hat{y}_i)^2}{\sum_{i=1}^{n}(y_i - \bar{y})^2}
+        \end{align*}
+      \end{block}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{alertblock}{Comparación Computacional (20 Variables)}
+        \footnotesize
+        \begin{itemize}\setlength{\itemsep}{3pt}
+          \item Se comparan \textbf{KD-Tree}, \textbf{Ball-Tree}, \textbf{Búsqueda Lineal (Brute)}, \textbf{Árbol Binario (DTR)}, \textbf{Matriz Kernel (SVMR)} y \textbf{Tensores (ANNR)}.
+          \item Medición precisa con \texttt{time.perf\_counter()} en milisegundos (entrenamiento e inferencia promedio sobre $n=219$).
+        \end{itemize}
+      \end{alertblock}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ==============================================================================
+% SECCIÓN 4: RESULTADOS (5 DIAPOSITIVAS)
+% ==============================================================================
+\section{4. Resultados}
+
+% DIAPOSITIVA 9
+\begin{frame}{Tabla Comparativa Completa de Métricas y Tiempos}
+  \centering
+  \scriptsize
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{@{}lccccccc@{}}
+    \toprule
+    \textbf{Modelo} & \textbf{MSE Test} & \textbf{RMSE Test} & \textbf{MAE Test} & \textbf{$R^2$ Test} & \textbf{RMSE CV-5} & \textbf{$R^2$ CV-5} & \textbf{Infer. (ms)} \\
+    \midrule
+    \rowcolor{LightSky}
+    \textbf{SVMR (RBF)} & \textbf{1.3674} & \textbf{1.1694} & 0.8743 & \textbf{0.7054} & 1.2191 & 0.7168 $\pm$ 0.021 & 13.463 \\
+    \textbf{ANNR (MLP)} & 1.3754 & 1.1728 & \textbf{0.8742} & 0.7037 & 1.2135 & 0.7189 $\pm$ 0.030 & \textbf{0.632} \\
+    \textbf{Regresión Lineal} & 1.4688 & 1.2119 & 0.9455 & 0.6836 & \textbf{1.1898} & \textbf{0.7302 $\pm$ 0.016} & 0.860 \\
+    KNNR (KD-Tree) & 1.4869 & 1.2194 & 0.9296 & 0.6797 & 1.2360 & 0.7084 $\pm$ 0.039 & 6.058 \\
+    DTR (Árbol Decisión) & 1.8015 & 1.3422 & 1.0426 & 0.6119 & 1.4098 & 0.6205 $\pm$ 0.039 & 0.742 \\
+    \bottomrule
+  \end{tabular}
+
+  \vspace{0.3cm}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Desempeño en Prueba (Hold-Out 20\%)}
+        \footnotesize \textbf{SVMR (RBF)} logra el menor error en test ($\text{RMSE}=1.1694\,^{\circ}\text{C}$, $R^2=0.7054$), casi empatado con \textbf{ANNR (MLP)} ($1.1728\,^{\circ}\text{C}$, $\text{MAE}=0.8742\,^{\circ}\text{C}$).
+      \end{block}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{alertblock}{Estabilidad en Validación Cruzada}
+        \footnotesize \textbf{Regresión Lineal} lidera en $5\text{-fold CV}$ ($R^2=0.7302 \pm 0.0164$, $\text{RMSE}=1.1898\,^{\circ}\text{C}$) con inferencia de $0.860\text{ ms}$.
+      \end{alertblock}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% DIAPOSITIVA 10
+\begin{frame}{Comparación Visual de Desempeño y Ajuste Real vs. Predicho}
+  \begin{columns}[c]
+    \begin{column}{0.49\textwidth}
+      \centering
+      \includegraphics[width=\linewidth]{../figures/fig3_comparacion_metricas.png}\\[0.1cm]
+      {\scriptsize\color{NavyUNA}\textbf{Brecha clara:} Modelos continuos ($R^2 \approx 0.68\text{--}0.71$ en test) superan al árbol único DTR ($R^2 = 0.6119$).}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \centering
+      \includegraphics[width=\linewidth]{../figures/fig4_real_vs_predicho.png}\\[0.1cm]
+      {\scriptsize\color{NavyUNA}\textbf{Zona de helada ($\le 0\,^{\circ}\text{C}$):} SVMR y Regresión Lineal siguen la diagonal $y=x$; DTR presenta escalonamiento discreto.}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% DIAPOSITIVA 11
+\begin{frame}{Análisis de Residuos ($y - \hat{y}$) en el Conjunto de Prueba}
+  \begin{columns}[c]
+    \begin{column}{0.68\textwidth}
+      \centering
+      \includegraphics[width=\linewidth]{../figures/fig5_analisis_residuos.png}
+    \end{column}
+    \begin{column}{0.30\textwidth}
+      \begin{block}{Hallazgos en Residuos}
+        \begin{itemize}\footnotesize\setlength{\itemsep}{3pt}
+          \item \textbf{Simetría:} SVMR y Regresión Lineal centran sus residuos en torno a $0\,^{\circ}\text{C}$ ($\sigma=1.17\,^{\circ}\text{C}$ y $1.21\,^{\circ}\text{C}$).
+          \item \textbf{Dispersión:} DTR exhibe la mayor desviación residual ($\sigma=1.34\,^{\circ}\text{C}$), por sus particiones ortogonales rígidas.
+          \item \textbf{Colas:} Responden a cambios bruscos de nubosidad nocturna entre $t-1$ y $t$.
+        \end{itemize}
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% DIAPOSITIVA 12
+\begin{frame}{Comparación de Tiempos por Estructura de Datos (20 Variables)}
+  \begin{columns}[c]
+    \begin{column}{0.57\textwidth}
+      \centering
+      \includegraphics[width=\linewidth]{../figures/fig6_estructuras_dimensionalidad.png}
+    \end{column}
+    \begin{column}{0.41\textwidth}
+      \scriptsize
+      \setlength{\tabcolsep}{2.5pt}
+      \begin{tabular}{@{}lccc@{}}
+        \toprule
+        \textbf{Estructura} & \textbf{Train (ms)} & \textbf{Infer. (ms)} & \textbf{RMSE} \\
+        \midrule
+        KD-Tree & 2.047 & 6.172 & 1.2194 \\
+        Ball-Tree & 2.257 & 6.086 & 1.2194 \\
+        Búsq. Lineal & 0.392 & 25.481 & 1.2194 \\
+        Árbol DTR & 8.247 & 0.159 & 1.3422 \\
+        Kernel SVMR & 85.281 & 11.997 & 1.1694 \\
+        Tensores ANNR & 1012.534 & 0.867 & 1.1728 \\
+        \bottomrule
+      \end{tabular}
+      \vspace{0.15cm}
+      \begin{alertblock}{Balance Precisión vs. Latencia}
+        \scriptsize \texttt{KD-Tree} ($6.17\text{ ms}$) y \texttt{Ball-Tree} ($6.09\text{ ms}$) superan en $>4\times$ a búsqueda lineal ($25.48\text{ ms}$); \textbf{DTR} es el más veloz en consulta ($0.16\text{ ms}$).
+      \end{alertblock}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% DIAPOSITIVA 13
+\begin{frame}{Selección del Mejor Modelo, Conclusiones y Repositorio}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Selección Justificada del Modelo}
+        \footnotesize
+        \begin{itemize}\setlength{\itemsep}{3pt}
+          \item \textbf{Mejor precisión en Test:} \textbf{SVMR (RBF)} con $\text{RMSE} = 1.1694\,^{\circ}\text{C}$, $\text{MAE} = 0.8743\,^{\circ}\text{C}$ y $R^2 = 0.7054$.
+          \item \textbf{Mejor equilibrio latencia/error:} \textbf{ANNR (MLP)} logra $\text{RMSE} = 1.1728\,^{\circ}\text{C}$ con $0.63\text{ ms}$ de inferencia ($21\times$ más rápida que SVMR).
+          \item \textbf{Mayor estabilidad en CV-5:} \textbf{Regresión Lineal} ($R^2 = 0.7302 \pm 0.0164$).
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{alertblock}{Conclusiones Técnicas}
+        \footnotesize
+        \begin{itemize}\setlength{\itemsep}{3pt}
+          \item Las $20$ variables reales ($17$ de $t-1$ más $3$ estacionales) modelan eficazmente la dinámica térmica nocturna de Puno sin fuga de datos.
+          \item El particionamiento espacial (\texttt{KD-Tree}/\texttt{Ball-Tree}) acelera en $>4\times$ las consultas $k$-NN frente a búsqueda lineal.
+          \item SVMR y ANNR capturan no linealidades atmosféricas con error medio $< 0.88\,^{\circ}\text{C}$.
+        \end{itemize}
+      \end{alertblock}
+    \end{column}
+  \end{columns}
+
+  \vspace{0.25cm}
+  \centering
+  \fcolorbox{OrangeUNA}{LightSky}{%
+    \parbox{0.93\linewidth}{\centering\footnotesize
+      \textbf{Repositorio Reproducible (Código, Dataset Real, Resultados y PDF):}\\
+      \texttt{https://github.com/<usuario>/heladas-puno-regresion} \quad|\quad \textbf{Scripts:} \texttt{src/01}, \texttt{src/02}, \texttt{src/03}
+    }%
+  }
+\end{frame}
+
+\end{document}

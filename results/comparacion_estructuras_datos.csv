@@ -1,0 +1,7 @@
+Modelo,Estructura,Variables,Tiempo_Train_ms,Tiempo_Inferencia_ms,MSE_Test,RMSE_Test,MAE_Test,R2_Test
+KNNR (KD-Tree),KD-Tree,20,2.047,6.172,1.4869,1.2194,0.9296,0.6797
+KNNR (Ball-Tree),Ball-Tree,20,2.257,6.086,1.4869,1.2194,0.9296,0.6797
+KNNR (Búsqueda Lineal),Búsqueda Lineal (Brute),20,0.392,25.481,1.4869,1.2194,0.9296,0.6797
+DTR (Árbol Binario),Árbol Binario (DTR),20,8.247,0.159,1.8015,1.3422,1.0426,0.6119
+SVMR (Kernel RBF),Matriz de Kernel (SVMR),20,85.281,11.997,1.3674,1.1694,0.8743,0.7054
+ANNR (Tensores MLP),Tensores (ANNR),20,1012.534,0.867,1.3754,1.1728,0.8742,0.7037
